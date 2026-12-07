@@ -42,6 +42,15 @@ def test_generate_bad_port_returns_2() -> None:
     assert main(["generate", "postgres", "--port", "badformat"]) == 2
 
 
+def test_generate_port_for_unknown_service_returns_2(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["generate", "postgres", "--port", "postgress=6543"]) == 2
+    err = capsys.readouterr().err
+    assert "postgress" in err
+    assert "postgres" in err
+
+
 def test_validate_generated_file(tmp_path: Path) -> None:
     target = tmp_path / "c.yml"
     main(["generate", "postgres-redis", "-o", str(target)])

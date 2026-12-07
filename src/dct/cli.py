@@ -55,6 +55,16 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         print(str(exc), file=sys.stderr)
         return 2
 
+    known = [svc.name for svc in stack.services if svc.default_port is not None]
+    unknown = sorted(set(port_overrides) - set(known))
+    if unknown:
+        print(
+            f"invalid --port: no service {', '.join(map(repr, unknown))} with a port "
+            f"in stack {stack.key!r} (services: {', '.join(known)})",
+            file=sys.stderr,
+        )
+        return 2
+
     options = GenerateOptions(
         project_name=args.name,
         port_overrides=port_overrides,
